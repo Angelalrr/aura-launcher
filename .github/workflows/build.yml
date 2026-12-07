@@ -1,0 +1,32 @@
+name: Compilar Hume TV Launcher
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Instalar Android SDK 34
+        run: |
+          SDKM=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager 2>/dev/null | head -n 1)
+          yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+          "$SDKM" "build-tools;34.0.0" "platforms;android-34"
+      - name: Compilar APK con build.sh
+        run: |
+          chmod +x build.sh
+          ./build.sh
+      - name: Subir APK descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hume-AuraTV-APK
+          path: build/tvos-home.apk
